@@ -30,11 +30,26 @@ class MainActivity : ComponentActivity() {
 fun ChatScreen(settings: SettingsStore) {
     val viewModel: ChatViewModel = viewModel(factory = ChatViewModelFactory(settings))
     var inputText by remember { mutableStateOf("") }
+    var showSettings by remember { mutableStateOf(false) }
+    
     val messages = viewModel.messages.value
     val isSending = viewModel.isSending
 
+    if (showSettings) {
+        SettingsDialog(settings = settings, onDismiss = { showSettings = false })
+    }
+
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Zuya AI") }) }
+        topBar = {
+            TopAppBar(
+                title = { Text("Zuya AI") },
+                actions = {
+                    IconButton(onClick = { showSettings = true }) {
+                        Text("⚙️", style = MaterialTheme.typography.titleLarge)
+                    }
+                }
+            )
+        }
     ) { padding ->
         Column(
             modifier = Modifier.padding(padding).fillMaxSize()
@@ -83,4 +98,45 @@ fun ChatScreen(settings: SettingsStore) {
             }
         }
     }
+}
+
+@Composable
+fun SettingsDialog(settings: SettingsStore, onDismiss: () -> Unit) {
+    var apiKey by remember { mutableStateOf(settings.apiKey) }
+    var baseUrl by remember { mutableStateOf(settings.baseUrl) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Pengaturan API") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = apiKey,
+                    onValueChange = { apiKey = it },
+                    label = { Text("API Key") },
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                )
+                OutlinedTextField(
+                    value = baseUrl,
+                    onValueChange = { baseUrl = it },
+                    label = { Text("Base URL") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                settings.apiKey = apiKey
+                settings.baseUrl = baseUrl
+                onDismiss()
+            }) {
+                Text("Simpan")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Batal")
+            }
+        }
+    )
 }
