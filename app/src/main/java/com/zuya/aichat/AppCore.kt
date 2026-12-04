@@ -26,10 +26,10 @@ data class AiModel(val displayName: String, val apiString: String)
 
 object ModelCatalog {
     val builtIn = listOf(
-        AiModel("Llama 3 8B (Groq)", "llama3-8b-8192"),
-        AiModel("Llama 3 70B (Groq)", "llama3-70b-8192"),
+        AiModel("Llama 3.1 8B (Groq)", "llama-3.1-8b-instant"),
+        AiModel("Llama 3.3 70B (Groq)", "llama-3.3-70b-versatile"),
         AiModel("Mixtral 8x7B (Groq)", "mixtral-8x7b-32768"),
-        AiModel("Gemma 7B (Groq)", "gemma-7b-it")
+        AiModel("Gemma 2 9B (Groq)", "gemma2-9b-it")
     )
 }
 
@@ -75,7 +75,7 @@ class SettingsStore(context: Context) {
         private const val KEY_SYSTEM_PROMPT = "system_prompt"
         private const val KEY_MAX_TOKENS = "max_tokens"
         
-        // URL Default diubah ke Groq
+        // URL Default diubah ke Groq Cloud
         const val DEFAULT_BASE_URL = "https://api.groq.com/openai/v1/chat/completions"
     }
 }
@@ -102,6 +102,7 @@ class AiClient {
 
         val messagesJson = JSONArray()
         
+        // Groq membutuhkan system prompt di dalam array messages
         if (systemPrompt.isNotBlank()) {
             val sysEntry = JSONObject()
             sysEntry.put("role", "system")
@@ -144,6 +145,7 @@ class AiClient {
 
     private fun extractText(rawJson: String): String {
         val root = JSONObject(rawJson)
+        // Format OpenAI/Groq membalas dengan "choices"
         val choicesArray = root.optJSONArray("choices") ?: return ""
         if (choicesArray.length() > 0) {
             return choicesArray.getJSONObject(0)
