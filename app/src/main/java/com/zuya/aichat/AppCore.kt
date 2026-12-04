@@ -26,9 +26,26 @@ data class AiModel(val displayName: String, val apiString: String)
 
 object ModelCatalog {
     val builtIn = listOf(
-        AiModel("GPT-OSS 20B (Groq)", "openai/gpt-oss-20b"),
-        AiModel("GPT-OSS 120B (Groq)", "openai/gpt-oss-120b"),
-        AiModel("Qwen 3.8 27B (Groq)", "qwen/qwen3.8-27b")
+        // Anthropic (Claude)
+        AiModel("Claude Opus 5.5", "claude-opus-5-5"),
+        AiModel("Claude Opus 5.5 Fast", "claude-opus-5-5-fast"),
+        AiModel("Claude Opus 5", "claude-opus-5"),
+        
+        // OpenAI (ChatGPT)
+        AiModel("GPT-6.1 Sol Ultrafast", "openai-gpt-61-sol-ultrafast"),
+        AiModel("GPT-6 Turbo", "openai-gpt-6-turbo"),
+        
+        // Google
+        AiModel("Gemma 4 26B", "google-gemma-4-26b-a4b-it"),
+        
+        // Meta (Llama)
+        AiModel("Llama 3.1 405B", "llama-3.1-405b"),
+        
+        // DeepSeek
+        AiModel("DeepSeek V4.1 Flash", "deepseek-v4-1-flash"),
+        
+        // Lainnya
+        AiModel("Amazon Ergo 1.0", "amazon-ergo-1-0")
     )
 }
 
@@ -74,7 +91,7 @@ class SettingsStore(context: Context) {
         private const val KEY_SYSTEM_PROMPT = "system_prompt"
         private const val KEY_MAX_TOKENS = "max_tokens"
         
-        const val DEFAULT_BASE_URL = "https://api.groq.com/openai/v1/chat/completions"
+        const val DEFAULT_BASE_URL = "https://api.venice.ai/api/v1/chat/completions"
     }
 }
 
