@@ -22,19 +22,14 @@ import java.util.concurrent.TimeUnit
 
 // ===== Model AI =====
 
-/**
- * "ApiString" adalah nama model yang dikirim persis seperti itu ke API,
- * jangan diubah.
- */
 data class AiModel(val displayName: String, val apiString: String)
 
 object ModelCatalog {
     val builtIn = listOf(
-        AiModel("Claude Opus 5.5", "claude-opus-5-5"),
-        AiModel("Claude Sonnet 5.5", "claude-sonnet-5-5"),
-        AiModel("Claude Sonnet 5", "claude-sonnet-5"),
-        AiModel("Claude Haiku 5.5", "claude-haiku-5-5"),
-        AiModel("Claude Fable 5.2", "claude-fable-5-2"),
+        AiModel("Llama 3 8B (Gratis)", "meta-llama/llama-3-8b-instruct:free"),
+        AiModel("Gemma 2 9B (Gratis)", "google/gemma-2-9b-it:free"),
+        AiModel("Mistral 7B (Gratis)", "mistralai/mistral-7b-instruct:free"),
+        AiModel("Claude 3 Haiku", "anthropic/claude-3-haiku"),
     )
 }
 
@@ -48,10 +43,6 @@ data class ChatMessage(
 
 // ===== Penyimpanan pengaturan =====
 
-/**
- * Catatan keamanan: ini BUKAN enkripsi. Cukup untuk pemakaian pribadi, tapi
- * jangan bagikan file data aplikasi ini ke orang lain.
- */
 class SettingsStore(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("zuya_ai_settings", Context.MODE_PRIVATE)
@@ -83,7 +74,9 @@ class SettingsStore(context: Context) {
         private const val KEY_MODEL = "model"
         private const val KEY_SYSTEM_PROMPT = "system_prompt"
         private const val KEY_MAX_TOKENS = "max_tokens"
-        const val DEFAULT_BASE_URL = "https://api.anthropic.com/v1/messages"
+        
+        // URL Default sekarang diarahkan ke OpenRouter
+        const val DEFAULT_BASE_URL = "https://openrouter.ai/api/v1/chat/completions"
     }
 }
 
@@ -97,7 +90,6 @@ class AiClient {
 
     class ApiException(message: String) : Exception(message)
 
-    /** Dipanggil dari background thread (lihat ChatViewModel), bukan dari UI thread. */
     fun sendMessage(
         apiKey: String,
         baseUrl: String,
@@ -109,6 +101,15 @@ class AiClient {
         if (apiKey.isBlank()) throw ApiException("API key belum diisi. Buka Pengaturan dulu.")
 
         val messagesJson = JSONArray()
+        
+        // OpenRouter membutuhkan system prompt di dalam array messages
+        if (systemPrompt.isNotBlank()) {
+            val sysEntry = JSONObject()
+            sysEntry.put("role", "system")
+            sysEntry.put("content", systemPrompt)
+            messagesJson.put(sysEntry)
+        }
+
         for (message in history) {
             val entry = JSONObject()
             entry.put("role", message.role)
@@ -119,13 +120,13 @@ class AiClient {
         val body = JSONObject()
         body.put("model", model)
         body.put("max_tokens", maxTokens)
-        if (systemPrompt.isNotBlank()) body.put("system", systemPrompt)
         body.put("messages", messagesJson)
 
         val request = Request.Builder()
             .url(baseUrl)
-            .addHeader("x-api-key", apiKey)
-            .addHeader("anthropic-version", "2023-06-01")
+            .addHeader("Authorization", "Bearer $apiKey") // OpenRouter pakai Bearer
+            .addHeader("HTTP-Referer", "https://github.com/indonesiaserverindon9-spec/ZuyaAI-Baru")
+            .addHeader("X-Title", "ZuyaAI")
             .addHeader("content-type", "application/json")
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()
@@ -144,18 +145,16 @@ class AiClient {
         }
     }
 
-    // Fungsi murni: bisa dites tanpa jaringan.
     private fun extractText(rawJson: String): String {
         val root = JSONObject(rawJson)
-        val contentArray = root.optJSONArray("content") ?: return ""
-        val builder = StringBuilder()
-        for (i in 0 until contentArray.length()) {
-            val block = contentArray.getJSONObject(i)
-            if (block.optString("type") == "text") {
-                builder.append(block.optString("text"))
-            }
+        // Format OpenRouter membalas dengan "choices"
+        val choicesArray = root.optJSONArray("choices") ?: return ""
+        if (choicesArray.length() > 0) {
+            return choicesArray.getJSONObject(0)
+                .optJSONObject("message")
+                ?.optString("content") ?: ""
         }
-        return builder.toString()
+        return ""
     }
 }
 
