@@ -26,10 +26,10 @@ data class AiModel(val displayName: String, val apiString: String)
 
 object ModelCatalog {
     val builtIn = listOf(
-        AiModel("Llama 3.1 8B (OpenRouter Gratis)", "meta-llama/llama-3.1-8b-instruct:free"),
-        AiModel("Gemma 2 9B (OpenRouter Gratis)", "google/gemma-2-9b-it:free"),
-        AiModel("Mistral 7B (OpenRouter Gratis)", "mistralai/mistral-7b-instruct:free"),
-        AiModel("Claude 3 Haiku (OpenRouter)", "anthropic/claude-3-haiku")
+        AiModel("Llama 3 8B (Groq)", "llama3-8b-8192"),
+        AiModel("Llama 3 70B (Groq)", "llama3-70b-8192"),
+        AiModel("Mixtral 8x7B (Groq)", "mixtral-8x7b-32768"),
+        AiModel("Gemma 7B (Groq)", "gemma-7b-it")
     )
 }
 
@@ -75,8 +75,8 @@ class SettingsStore(context: Context) {
         private const val KEY_SYSTEM_PROMPT = "system_prompt"
         private const val KEY_MAX_TOKENS = "max_tokens"
         
-        // Default URL untuk OpenRouter
-        const val DEFAULT_BASE_URL = "https://openrouter.ai/api/v1/chat/completions"
+        // URL Default diubah ke Groq
+        const val DEFAULT_BASE_URL = "https://api.groq.com/openai/v1/chat/completions"
     }
 }
 
@@ -124,8 +124,6 @@ class AiClient {
         val request = Request.Builder()
             .url(baseUrl)
             .addHeader("Authorization", "Bearer $apiKey")
-            .addHeader("HTTP-Referer", "https://github.com/indonesiaserverindon9-spec/ZuyaAI-Baru")
-            .addHeader("X-Title", "ZuyaAI")
             .addHeader("content-type", "application/json")
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()
