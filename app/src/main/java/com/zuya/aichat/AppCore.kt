@@ -26,26 +26,17 @@ data class AiModel(val displayName: String, val apiString: String)
 
 object ModelCatalog {
     val builtIn = listOf(
-        // Anthropic (Claude)
-        AiModel("Claude Opus 5.5", "claude-opus-5-5"),
-        AiModel("Claude Opus 5.5 Fast", "claude-opus-5-5-fast"),
-        AiModel("Claude Opus 5", "claude-opus-5"),
+        // DeepSeek (Enrai)
+        AiModel("DeepSeek V3", "deepseek-chat"),
+        AiModel("DeepSeek R1 Reasoning", "deepseek-reasoner"),
         
-        // OpenAI (ChatGPT)
-        AiModel("GPT-6.1 Sol Ultrafast", "openai-gpt-61-sol-ultrafast"),
-        AiModel("GPT-6 Turbo", "openai-gpt-6-turbo"),
+        // GPT (Enrai)
+        AiModel("GPT-4o (Enrai)", "gpt-4o"),
+        AiModel("GPT-4o Mini (Enrai)", "gpt-4o-mini"),
         
-        // Google
-        AiModel("Gemma 4 26B", "google-gemma-4-26b-a4b-it"),
-        
-        // Meta (Llama)
-        AiModel("Llama 3.1 405B", "llama-3.1-405b"),
-        
-        // DeepSeek
-        AiModel("DeepSeek V4.1 Flash", "deepseek-v4-1-flash"),
-        
-        // Lainnya
-        AiModel("Amazon Ergo 1.0", "amazon-ergo-1-0")
+        // Qwen (Enrai)
+        AiModel("Qwen 2.5", "qwen2.5"),
+        AiModel("Qwen Coder", "qwen-coder")
     )
 }
 
@@ -91,7 +82,8 @@ class SettingsStore(context: Context) {
         private const val KEY_SYSTEM_PROMPT = "system_prompt"
         private const val KEY_MAX_TOKENS = "max_tokens"
         
-        const val DEFAULT_BASE_URL = "https://api.venice.ai/api/v1/chat/completions"
+        // Asumsi Base URL Enrai (Bisa diubah di menu Pengaturan aplikasi)
+        const val DEFAULT_BASE_URL = "https://enrai.web.id/v1/chat/completions"
     }
 }
 
