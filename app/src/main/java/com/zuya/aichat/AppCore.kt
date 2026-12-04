@@ -26,10 +26,10 @@ data class AiModel(val displayName: String, val apiString: String)
 
 object ModelCatalog {
     val builtIn = listOf(
-        AiModel("Llama 3 8B (Gratis)", "meta-llama/llama-3-8b-instruct:free"),
-        AiModel("Gemma 2 9B (Gratis)", "google/gemma-2-9b-it:free"),
-        AiModel("Mistral 7B (Gratis)", "mistralai/mistral-7b-instruct:free"),
-        AiModel("Claude 3 Haiku", "anthropic/claude-3-haiku"),
+        AiModel("Llama 3.1 8B (OpenRouter Gratis)", "meta-llama/llama-3.1-8b-instruct:free"),
+        AiModel("Gemma 2 9B (OpenRouter Gratis)", "google/gemma-2-9b-it:free"),
+        AiModel("Mistral 7B (OpenRouter Gratis)", "mistralai/mistral-7b-instruct:free"),
+        AiModel("Claude 3 Haiku (OpenRouter)", "anthropic/claude-3-haiku")
     )
 }
 
@@ -75,7 +75,7 @@ class SettingsStore(context: Context) {
         private const val KEY_SYSTEM_PROMPT = "system_prompt"
         private const val KEY_MAX_TOKENS = "max_tokens"
         
-        // URL Default sekarang diarahkan ke OpenRouter
+        // Default URL untuk OpenRouter
         const val DEFAULT_BASE_URL = "https://openrouter.ai/api/v1/chat/completions"
     }
 }
@@ -102,7 +102,6 @@ class AiClient {
 
         val messagesJson = JSONArray()
         
-        // OpenRouter membutuhkan system prompt di dalam array messages
         if (systemPrompt.isNotBlank()) {
             val sysEntry = JSONObject()
             sysEntry.put("role", "system")
@@ -124,7 +123,7 @@ class AiClient {
 
         val request = Request.Builder()
             .url(baseUrl)
-            .addHeader("Authorization", "Bearer $apiKey") // OpenRouter pakai Bearer
+            .addHeader("Authorization", "Bearer $apiKey")
             .addHeader("HTTP-Referer", "https://github.com/indonesiaserverindon9-spec/ZuyaAI-Baru")
             .addHeader("X-Title", "ZuyaAI")
             .addHeader("content-type", "application/json")
@@ -147,7 +146,6 @@ class AiClient {
 
     private fun extractText(rawJson: String): String {
         val root = JSONObject(rawJson)
-        // Format OpenRouter membalas dengan "choices"
         val choicesArray = root.optJSONArray("choices") ?: return ""
         if (choicesArray.length() > 0) {
             return choicesArray.getJSONObject(0)
